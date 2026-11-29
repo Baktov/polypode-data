@@ -4,6 +4,15 @@ local _, ns = ...
 local P = Polypode
 local L = ns.L
 
+-- Menu contextuel : celui de Polypode à la manette (P.ContextMenu, Polypode 2.35.0 : un menu de
+-- Blizzard ouvert par un addon y est bloqué), sinon celui de Blizzard.
+local function ContextMenu(owner, generator)
+	if P and P.ContextMenu then
+		return P.ContextMenu(owner, generator)
+	end
+	return MenuUtil.CreateContextMenu(owner, generator)
+end
+
 -- Infobulles : notions de clic en bleu (règle commune, P.ShowTooltip de Polypode 0.59.1), sinon
 -- affichage simple.
 local function ShowTooltip()
@@ -1354,7 +1363,7 @@ local function ShowOwnContainerMenu(owner, code)
 		return
 	end
 	local container = OwnContainer(code)
-	MenuUtil.CreateContextMenu(owner, function(_, root)
+	ContextMenu(owner, function(_, root)
 		root:CreateTitle(container.title)
 		root:CreateButton(L["Remettre à zéro"], function()
 			ns.ResetSection(code)
@@ -2413,7 +2422,7 @@ local function ShowForgetMenu(key)
 	if not (MenuUtil and MenuUtil.CreateContextMenu) or IsOwn(key) then
 		return
 	end
-	MenuUtil.CreateContextMenu(frame, function(_, root)
+	ContextMenu(frame, function(_, root)
 		root:CreateTitle(P.GetDisplayName(key, true))
 		root:CreateButton(L["Oublier ce personnage"], function()
 			ns.Forget(key)
@@ -3527,7 +3536,7 @@ if P.AddTitleButton then
 			if mouseButton ~= "RightButton" then
 				P.ToggleData()
 			elseif IsGamepad() and MenuUtil then
-				MenuUtil.CreateContextMenu(button, function(_, root)
+				ContextMenu(button, function(_, root)
 					root:CreateTitle(L["Données des personnages"])
 					root:CreateButton(L["Options de Polypode Data"], function()
 						ShowOptionsPopup(button)
