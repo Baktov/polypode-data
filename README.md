@@ -246,6 +246,7 @@ other language).*
 
 ## Version
 
+`2.17.0` : avec Polypode 2.36, les textes de ses fenêtres suivent l'option **Police du thème Polypode** (police du jeu, Alegreya Sans, Arial Narrow ou Fira Sans Light), changée tout de suite. Avec un autre thème, ou une version plus ancienne de Polypode, rien ne change.
 `2.16.1` : avec Polypode 2.35, ses menus passent par le menu de Polypode dans l'**interface manette** de Blizzard : plus de « Polypode a été bloqué à cause d'une action qui n'est utilisable que par l'IU de Blizzard » à leur fermeture. À la souris, rien ne change.
 `2.16.0` : avec Polypode 2.32, la **fusion de deux fiches** d'un même personnage reporte sur la fiche gardée les sections relevées les plus récentes (ou absentes) de l'autre fiche, qui est ensuite oubliée.
 `2.15.0` : avec Polypode 2.29, la fenêtre s'ouvre en **tiroir** contre la fenêtre Polypode, s'y aimante ou prend la place de la **fenêtre unique**, selon l'option « Placement des fenêtres » de Polypode.

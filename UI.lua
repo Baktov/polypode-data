@@ -2,6 +2,7 @@
 
 local _, ns = ...
 local P = Polypode
+local Font = P.Font or function(name) return name end -- police du thème Polypode (Polypode 2.36)
 local L = ns.L
 
 -- Menu contextuel : celui de Polypode à la manette (P.ContextMenu, Polypode 2.35.0 : un menu de
@@ -623,7 +624,7 @@ local function BuildCharacterItems()
 		end
 	end
 	if not measure then
-		measure = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+		measure = frame:CreateFontString(nil, "OVERLAY", Font("GameFontHighlight"))
 		measure:Hide()
 	end
 	local function Width(text)
@@ -1298,7 +1299,7 @@ local function ProfessionHeaderButton(panel, index)
 	button.icon = button:CreateTexture(nil, "ARTWORK")
 	button.icon:SetSize(CELL_ICON_SIZE, CELL_ICON_SIZE)
 	button.icon:SetPoint("LEFT")
-	button.level = button:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+	button.level = button:CreateFontString(nil, "OVERLAY", Font("GameFontHighlight"))
 	button.level:SetPoint("LEFT", button.icon, "RIGHT", 3, 0)
 	local highlight = button:CreateTexture(nil, "HIGHLIGHT")
 	highlight:SetAllPoints()
@@ -1451,7 +1452,7 @@ local function CreateGearButton(parent, slot)
 	button.border = button:CreateTexture(nil, "OVERLAY")
 	button.border:SetTexture("Interface\\Common\\WhiteIconFrame")
 	button.border:SetAllPoints()
-	button.level = button:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
+	button.level = button:CreateFontString(nil, "OVERLAY", Font("NumberFontNormalSmall"))
 	button.level:SetPoint("BOTTOMRIGHT", -2, 2)
 	button:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
 	button:SetScript("OnEnter", function(self)
@@ -1563,7 +1564,7 @@ local function CreateGridButton(parent)
 	button.border = button:CreateTexture(nil, "OVERLAY")
 	button.border:SetTexture("Interface\\Common\\WhiteIconFrame")
 	button.border:SetAllPoints()
-	button.count =button:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
+	button.count =button:CreateFontString(nil, "OVERLAY", Font("NumberFontNormal"))
 	button.count:SetPoint("BOTTOMRIGHT", -2, 2)
 	button:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
 	button:SetScript("OnEnter", function(self)
@@ -1683,7 +1684,7 @@ local function CreateCard()
 	})
 	card:SetBackdropColor(0, 0, 0, 0.92)
 
-	local title = card:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+	local title = card:CreateFontString(nil, "OVERLAY", Font("GameFontNormal"))
 	title:SetPoint("TOPLEFT", 12, -12)
 	title:SetPoint("RIGHT", -12, 0)
 	title:SetJustifyH("LEFT")
@@ -1725,7 +1726,7 @@ local function CreateCard()
 	end
 	title:SetPoint("RIGHT", closeBtn, "LEFT", -4, 0)
 
-	local statusText = card:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+	local statusText = card:CreateFontString(nil, "OVERLAY", Font("GameFontHighlight"))
 	statusText:SetPoint("TOPLEFT", 12, -34)
 	statusText:SetPoint("RIGHT", -12, 0)
 	statusText:SetJustifyH("LEFT")
@@ -1767,7 +1768,7 @@ local function CreateCard()
 		-- Colonne de droite (data.right) dans la moitié droite de la ligne.
 		decorate = function(row, data)
 			if not row.rightText then
-				row.rightText = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+				row.rightText = row:CreateFontString(nil, "OVERLAY", Font("GameFontHighlight"))
 				row.rightText:SetPoint("LEFT", row, "CENTER", 4, 0)
 				row.rightText:SetPoint("RIGHT", -4, 0)
 				row.rightText:SetJustifyH("LEFT")
@@ -2288,7 +2289,7 @@ local function LayoutCells(row, data)
 	for i = 1, #columnWidths do
 		local cell = row.cells[i]
 		if not cell then
-			cell = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+			cell = row:CreateFontString(nil, "OVERLAY", Font("GameFontHighlight"))
 			cell:SetJustifyH("RIGHT")
 			cell:SetWordWrap(false)
 			row.cells[i] = cell
@@ -2700,7 +2701,7 @@ end
 
 -- Libellé + liste déroulante (WowStyle1DropdownTemplate) de la ligne des choix.
 local function CreatePlayedDropdown(f, labelText, width, tooltip, fill)
-	local label = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+	local label = f:CreateFontString(nil, "OVERLAY", Font("GameFontHighlightSmall"))
 	label:SetText(labelText)
 	local dropdown = CreateFrame("DropdownButton", nil, f, "WowStyle1DropdownTemplate")
 	dropdown:SetWidth(width)
@@ -2750,7 +2751,7 @@ local function BuildPlayed()
 	f:Hide()
 	tinsert(UISpecialFrames, "PolypodeDataPlayedFrame") -- Échap ferme la fenêtre
 
-	local title = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
+	local title = f:CreateFontString(nil, "OVERLAY", Font("GameFontHighlightLarge"))
 	title:SetPoint("TOP", 0, -14)
 	title:SetText(L["Temps de jeu par classe"])
 	f.TitleText = title
@@ -2803,14 +2804,14 @@ local function BuildPlayed()
 	end
 
 	-- Total (doré) en bas à gauche, case « Jours » en bas à droite.
-	f.totalText = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+	f.totalText = f:CreateFontString(nil, "OVERLAY", Font("GameFontNormalLarge"))
 	f.totalText:SetPoint("BOTTOMLEFT", 18, 18)
 
 	local daysCheck = CreateFrame("CheckButton", nil, f, "UICheckButtonTemplate")
 	daysCheck:SetSize(24, 24)
 	daysCheck:SetPoint("BOTTOMRIGHT", -28, 14)
 	daysCheck:SetChecked(not settings.hours)
-	local daysLabel = daysCheck:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+	local daysLabel = daysCheck:CreateFontString(nil, "OVERLAY", Font("GameFontNormalSmall"))
 	daysLabel:SetPoint("RIGHT", daysCheck, "LEFT", -2, 0)
 	daysLabel:SetText(L["Jours"])
 	daysCheck:SetScript("OnClick", function(self)
@@ -2890,7 +2891,7 @@ local function BuildPlayed()
 		end,
 		decorate = function(row, entry)
 			if not row.bar then
-				row.value = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+				row.value = row:CreateFontString(nil, "OVERLAY", Font("GameFontNormal"))
 				row.value:SetPoint("RIGHT", -4, 0)
 				row.value:SetWidth(PLAYED_VALUE_WIDTH)
 				row.value:SetJustifyH("RIGHT")
@@ -3042,7 +3043,7 @@ local function Build()
 	end
 	P.ui.dataContainerButtons = containerButtons
 
-	local title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+	local title = frame:CreateFontString(nil, "OVERLAY", Font("GameFontNormalLarge"))
 	title:SetPoint("LEFT", previous, "RIGHT", 10, 0)
 	title:SetJustifyH("LEFT")
 	title:SetWordWrap(false) -- tronqué si la fenêtre est étroite
@@ -3159,7 +3160,7 @@ local function Build()
 	end
 	-- Métiers : un bouton par métier (icône et meilleur niveau, placés par ns.Refresh) ; infobulle =
 	-- nom, niveau et personnage qui l'a atteint ; clic = recettes de tous les personnages (2.13.0).
-	listPanel.professionDot = listPanel:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+	listPanel.professionDot = listPanel:CreateFontString(nil, "OVERLAY", Font("GameFontHighlight"))
 	listPanel.professionDot:SetText(Gray("·"))
 	listPanel.professionDot:Hide()
 	listPanel.professionButtons = {}
@@ -3254,7 +3255,7 @@ local function Build()
 		decorate = function(row, data)
 			local firstCell = LayoutCells(row, data)
 			if not row.rightText then
-				row.rightText = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+				row.rightText = row:CreateFontString(nil, "OVERLAY", Font("GameFontHighlight"))
 				row.rightText:SetPoint("LEFT", row, "CENTER", 0, 0)
 				row.rightText:SetPoint("RIGHT", -4, 0)
 				row.rightText:SetJustifyH("RIGHT")
