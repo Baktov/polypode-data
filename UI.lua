@@ -1628,6 +1628,28 @@ end
 local function FillCard(card)
 	local entries = card.build() or {}
 	local extra = card.action and CARD_STATUS_HEIGHT or 0
+	-- Sac ou banque : champ de recherche sous le titre, objets filtrés par nom ; hauteur de la
+	-- fiche calculée sur le contenu complet (elle ne saute pas pendant la frappe).
+	local searchable = entries.items and card.searchBox ~= nil
+	local fullCount = #entries
+	local empty = card.empty
+	if card.searchBox then
+		card.searchBox:SetShown(searchable)
+	end
+	if searchable then
+		extra = extra + 26
+		local query = Normalize(card.searchBox:GetText() or "")
+		if query ~= "" then
+			local filtered = { items = true }
+			for _, entry in ipairs(entries) do
+				if entry.sort and entry.sort:find(query, 1, true) then
+					filtered[#filtered + 1] = entry
+				end
+			end
+			entries = filtered
+			empty = L["Aucun objet trouvé."]
+		end
+	end
 	card.TitleText:SetText(card.title)
 	card.TitleText:SetPoint("RIGHT", card.action and card.actionButton or card.CloseButton, "LEFT", -4, 0)
 	-- Contenu d'un sac ou d'une banque en icônes (option) : liste en rangées d'icônes.
@@ -1647,7 +1669,8 @@ local function FillCard(card)
 	if grid then
 		entries = GridRows(entries)
 	end
-	local listHeight = math.max(#entries, 1) * (grid and GRID_CELL or CARD_ROW_HEIGHT) + 16
+	local rowCount = grid and math.ceil(fullCount / GRID_COLUMNS) or fullCount
+	local listHeight = math.max(rowCount, 1) * (grid and GRID_CELL or CARD_ROW_HEIGHT) + 16
 	card.panel:ClearAllPoints()
 	FillGear(card, card.gearKey)
 	if card.gearKey then
@@ -1665,7 +1688,7 @@ local function FillCard(card)
 	end
 	UpdateCardAction(card)
 	P.SetListData(listPanel, entries)
-	listPanel.emptyText:SetText(card.empty or L["Vide."])
+	listPanel.emptyText:SetText(empty or L["Vide."])
 end
 
 local function CreateCard()
@@ -1733,6 +1756,24 @@ local function CreateCard()
 	statusText:SetWordWrap(false)
 	statusText:Hide()
 	card.statusText = statusText
+
+	-- Recherche dans le contenu d'un sac ou d'une banque (fiches de ContainerEntries, 2.18.0) :
+	-- montrée par FillCard, sous le titre ; filtre les objets par nom (sans accents ni majuscules).
+	local search = CreateFrame("EditBox", nil, card, "SearchBoxTemplate")
+	search:SetHeight(20)
+	search:SetPoint("TOPLEFT", 16, -30)
+	search:SetPoint("RIGHT", -12, 0)
+	search:SetAutoFocus(false)
+	if search.Instructions then
+		search.Instructions:SetText(L["Rechercher dans ce contenu"])
+	end
+	search:HookScript("OnTextChanged", function()
+		if card:IsShown() then
+			FillCard(card)
+		end
+	end)
+	search:Hide()
+	card.searchBox = search
 
 	-- État du bouton relu régulièrement : la banque affichée (personnage / bataillon) change
 	-- sans événement.
@@ -1866,6 +1907,9 @@ OpenCard = function(title, build, empty, action, gearKey, view)
 	card = card or CreateCard()
 	card.title, card.build, card.empty, card.action, card.gearKey = title, build, empty, action, gearKey
 	card.view = view -- affichage propre à la fiche (cumuls : TotalView), sinon nil = option commune
+	if card.searchBox and card.searchBox:GetText() ~= "" then
+		card.searchBox:SetText("") -- nouvelle fiche : recherche vide (fiche encore cachée, pas de FillCard)
+	end
 	local scale = UIParent:GetEffectiveScale()
 	local x, y = GetCursorPosition()
 	card:ClearAllPoints()
@@ -2122,6 +2166,7 @@ local function ResultTooltip(result)
 			.. (#places > 0 and not holder.A and Gray(" (" .. table.concat(places, ", ") .. ")") or "")
 	end
 	lines[#lines + 1] = L["Total : %s"]:format(result.total)
+	lines[#lines + 1] = Gray(L["Clic : infobulle de l'objet"])
 	return lines
 end
 
@@ -3224,6 +3269,9 @@ local function Build()
 			elseif data.recipe then
 				ShowSpell(data.recipe.id)
 				return
+			elseif data.result then
+				ShowItem(data.result.itemID) -- infobulle épinglée de l'objet trouvé (2.18.0)
+				return
 			elseif not data.key then
 				return
 			end
@@ -3337,8 +3385,18 @@ function ns.Refresh()
 		bagsShown[index] = characters and select(2, TotalContainer(button.code)) > 0
 		anyBags = anyBags or bagsShown[index]
 	end
-	local professions = characters and BestProfessions() or {}
-	if anyBags or #professions > 0 then
+	-- Métiers : à gauche après les cumuls, sauf récolte et secondaires (skillLine), collés au bord
+	-- droit dans cet ordre : secourisme, pêche, cuisine, minage, herboristerie (2.18.0).
+	local RIGHT_PROFESSION_RANK = { [129] = 1, [356] = 2, [185] = 3, [186] = 4, [182] = 5 }
+	local professions, leftProfessions, rightProfessions = characters and BestProfessions() or {}, {}, {}
+	for _, profession in ipairs(professions) do
+		local list = RIGHT_PROFESSION_RANK[profession.skillLine] and rightProfessions or leftProfessions
+		list[#list + 1] = profession
+	end
+	table.sort(rightProfessions, function(a, b)
+		return RIGHT_PROFESSION_RANK[a.skillLine] < RIGHT_PROFESSION_RANK[b.skillLine]
+	end)
+	if anyBags or #leftProfessions > 0 then
 		header = header .. Gray("  ·")
 	end
 	listPanel.header:SetText(header)
@@ -3354,22 +3412,33 @@ function ns.Refresh()
 	end
 	local dot = listPanel.professionDot
 	if dot then
-		dot:SetShown(anyBags and #professions > 0)
-		if anyBags and #professions > 0 then
+		dot:SetShown(anyBags and #leftProfessions > 0)
+		if anyBags and #leftProfessions > 0 then
 			dot:ClearAllPoints()
 			dot:SetPoint("LEFT", listPanel.header, "LEFT", offset + 4, 0)
 			offset = offset + 4 + math.ceil(dot:GetStringWidth()) + 8
 		end
-		for index, profession in ipairs(professions) do
+		local function PlaceProfession(index, profession)
 			local button = ProfessionHeaderButton(listPanel, index)
 			button.profession = profession
 			button.icon:SetTexture(profession.icon)
 			button.level:SetText(profession.level)
 			button:SetWidth(CELL_ICON_SIZE + 3 + math.ceil(button.level:GetStringWidth()))
 			button:ClearAllPoints()
-			button:SetPoint("LEFT", listPanel.header, "LEFT", offset, 0)
 			button:Show()
+			return button
+		end
+		for index, profession in ipairs(leftProfessions) do
+			local button = PlaceProfession(index, profession)
+			button:SetPoint("LEFT", listPanel.header, "LEFT", offset, 0)
 			offset = offset + button:GetWidth() + 10
+		end
+		-- Récolte et secondaires : placés depuis le bord droit, le dernier contre le bord.
+		local rightOffset = 0
+		for position = #rightProfessions, 1, -1 do
+			local button = PlaceProfession(#leftProfessions + position, rightProfessions[position])
+			button:SetPoint("RIGHT", listPanel.header, "RIGHT", -rightOffset, 0)
+			rightOffset = rightOffset + button:GetWidth() + 10
 		end
 		for index = #professions + 1, #listPanel.professionButtons do
 			listPanel.professionButtons[index]:Hide()

@@ -37,7 +37,9 @@ The **Data** button (title bar of the Polypode window) or `/poly data` opens a r
   on hover, the number of items; on **click**, the combined contents of every character (accounts,
   guilds), as a list or icons depending on the **Totals content** option; then one icon per **profession** with the best level
   reached among all characters (on hover: profession, level and character; **click**: recipes of that
-  profession known by all characters, by expansion, with who knows them);
+  profession known by all characters, by expansion, with who knows them); gathering and secondary
+  professions (First Aid, Fishing, Cooking, Mining, Herbalism) sit against the right edge, the
+  others stay on the left;
 - a **borderless table** (aligned columns, headers explained on hover) lists every known
   character, the current character first: **Level**, **iLvl** (equipped item level),
   **Professions** (icon and level of the two main professions; **click**: items and recipes of that
@@ -176,7 +178,8 @@ The **Find an item** field (top right): from 2 letters on, the list becomes the 
 contains the text (ignoring accents and case), in the bags, banks and equipment of every
 character. Each line gives the total and, on the right, who owns them ("Warband" for the warband
 bank, "Guild ..." for a guild bank); the tooltip says where (bags, bank, equipped). Item names not
-yet known by the game are requested from the server, and the list fills in by itself.
+yet known by the game are requested from the server, and the list fills in by itself. A **click**
+on an item found opens its tooltip (pinned, like an item link).
 
 ### Options
 

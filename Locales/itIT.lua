@@ -189,6 +189,7 @@ P.AddTranslations(ns.L, "itIT", {
 	["Aucune recette trouvée (recettes relevées en ouvrant la fenêtre de chaque métier)."] = "Nessuna ricetta trovata (ricette registrate aprendo la finestra di ogni professione).",
 	["Recherche « %s » : %d objet(s)"] = "Ricerca «%s»: %d oggetto/i",
 	["Aucun objet trouvé."] = "Nessun oggetto trovato.",
+	["Rechercher dans ce contenu"] = "Cerca in questo contenuto",
 	["%d personnage(s)"] = "%d personaggio/i",
 	["· or total :"] = "· oro totale:",
 	["Aucune donnée enregistrée."] = "Nessun dato registrato.",

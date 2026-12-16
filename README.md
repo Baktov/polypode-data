@@ -39,7 +39,9 @@ redimensionnable (poignée du coin bas-droit ; **double-clic** sur sa barre de t
   additionné de tous les personnages (comptes, guildes), en liste ou en icônes selon l'option
   **Contenu des cumuls** ; enfin, une icône par **métier** avec le meilleur niveau atteint parmi tous les
   personnages (au survol : nom du métier, niveau et personnage ; **clic** : recettes de ce métier connues
-  par tous les personnages, par extension, avec qui les connaît) ;
+  par tous les personnages, par extension, avec qui les connaît) ; les métiers de récolte et
+  secondaires (secourisme, pêche, cuisine, minage, herboristerie) sont collés au bord droit, les
+  autres restent à gauche ;
 - un **tableau sans trait** (colonnes alignées, en-têtes expliqués au survol) liste tous les
   personnages connus, le personnage joué en tête : **Niveau**, **iLvl** (niveau d'objet équipé),
   **Métiers** (icône et niveau des deux métiers principaux ; **clic** : objets et recettes de ce métier), **Sacs et banques** (de 0 à 4
@@ -187,7 +189,8 @@ Le champ **Rechercher un objet** (en haut à droite) : dès 2 lettres, la liste 
 objets dont le nom contient le texte (sans accents ni majuscules), dans les sacs, les banques et
 l'équipement de tous les personnages. Chaque ligne donne le total et, à droite, qui les possède
 (« Bataillon » pour la banque de bataillon, « Guilde … » pour une banque de guilde) ; l'infobulle précise où (sacs, banque, équipé). Les
-noms d'objets encore inconnus du jeu sont demandés au serveur, la liste se complète seule.
+noms d'objets encore inconnus du jeu sont demandés au serveur, la liste se complète seule. Un **clic**
+sur un objet trouvé ouvre son infobulle (épinglée, comme un lien d'objet).
 
 ### Options
 
@@ -246,6 +249,7 @@ other language).*
 
 ## Version
 
+`2.18.0` : **clic sur un objet trouvé** par la recherche : son infobulle ; fiche du contenu d'un sac ou d'une banque (et des cumuls) : **champ de recherche** sous le titre, qui filtre ses objets par nom ; en-tête de la liste : métiers de récolte et secondaires (secourisme, pêche, cuisine, minage, herboristerie) **collés à droite**, les autres à gauche.
 `2.17.0` : avec Polypode 2.36, les textes de ses fenêtres suivent l'option **Police du thème Polypode** (police du jeu, Alegreya Sans, Arial Narrow ou Fira Sans Light), changée tout de suite. Avec un autre thème, ou une version plus ancienne de Polypode, rien ne change.
 `2.16.1` : avec Polypode 2.35, ses menus passent par le menu de Polypode dans l'**interface manette** de Blizzard : plus de « Polypode a été bloqué à cause d'une action qui n'est utilisable que par l'IU de Blizzard » à leur fermeture. À la souris, rien ne change.
 `2.16.0` : avec Polypode 2.32, la **fusion de deux fiches** d'un même personnage reporte sur la fiche gardée les sections relevées les plus récentes (ou absentes) de l'autre fiche, qui est ensuite oubliée.
