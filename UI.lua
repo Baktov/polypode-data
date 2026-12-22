@@ -797,13 +797,14 @@ local function BagSlots(code, data)
 	return list
 end
 
--- Résumé d'une ligne : taille de chaque sac posé (avec son icône), puis les emplacements sans sac
--- et le sac de récolte ; nil si non relevés.
+-- Résumé d'une ligne : taille de chaque sac posé, puis les emplacements sans sac et le sac de
+-- récolte ; nil si non relevés. Sans icône : dans une ligne trop longue, coupée par « ... », le jeu
+-- dessine les icônes par-dessus le texte (2.19.1).
 function ns.BagSlotsText(code, data)
 	local parts, empty = {}, 0
 	local reagent
 	for _, bag in ipairs(BagSlots(code, data)) do
-		local size = bag.itemID and (Icon(ItemIcon(bag.itemID)) .. " " .. bag.slots) or bag.slots > 0 and tostring(bag.slots) or nil
+		local size = (bag.itemID or bag.slots > 0) and tostring(bag.slots) or nil
 		if bag.kind == "base" then
 			parts[#parts + 1] = L["%s : %s"]:format(bag.label, bag.slots)
 		elseif bag.kind == "reagent" then

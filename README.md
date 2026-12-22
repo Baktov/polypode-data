@@ -253,6 +253,7 @@ other language).*
 
 ## Version
 
+`2.19.1` : ligne des sacs posés : tailles seules, sans icônes (elles se dessinaient sur le texte quand la ligne était trop longue) ; les icônes restent dans le détail, au clic.
 `2.19.0` : WoW Forever : **sacs posés** de chaque personnage, sous la ligne « Sacs » et la ligne « Banque » de sa fiche (et au survol des icônes de sacs et banques) : taille de chaque sac, emplacements sans sac, **sac de récolte** à part, emplacements de banque **achetés**, avec ou sans sac ; clic : le détail, un emplacement par ligne. Chaque personnage doit se connecter une fois avec cette version, et rouvrir sa banque pour les sacs de banque.
 `2.18.0` : **clic sur un objet trouvé** par la recherche : son infobulle ; fiche du contenu d'un sac ou d'une banque (et des cumuls) : **champ de recherche** sous le titre, qui filtre ses objets par nom ; en-tête de la liste : métiers de récolte et secondaires (secourisme, pêche, cuisine, minage, herboristerie) **collés à droite**, les autres à gauche.
 `2.17.0` : avec Polypode 2.36, les textes de ses fenêtres suivent l'option **Police du thème Polypode** (police du jeu, Alegreya Sans, Arial Narrow ou Fira Sans Light), changée tout de suite. Avec un autre thème, ou une version plus ancienne de Polypode, rien ne change.
