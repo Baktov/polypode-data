@@ -52,7 +52,11 @@ The **Data** button (title bar of the Polypode window) or `/poly data` opens a r
   level, gold, time played, **all professions** (level / maximum), **equipment** slot by slot (name
   in quality color, item level, **upgrade level** such as "Champion 4/6", **enchantment** in green
   and **gems** below the piece), and the content of the character's **bags**, **bank**, **warband
-  bank** and **guild bank** (number of items, guild gold, date of the record);
+  bank** and **guild bank** (number of items, guild gold, date of the record); on **WoW Forever**, also
+  the **bags in place**, for example "Backpack: 16 · 6 · 8 · 2 without a bag · Gathering: 10" for the
+  bags (the slot reserved for the gathering bag is shown apart) and "Base slots: 24 · 6 · 1 purchased
+  without a bag" for the bank (only purchased slots are counted); in the sheet, a **click** on that
+  line lists each slot and the name of its bag (the bank must be opened once with the character);
 - **left-click** on a character: their **sheet** (the same details) stays shown in a **movable**
   frame (drag); you can open several to compare; the **close button** at the top right closes it. A
   **click** (left or right) on a line marked "»" shows its details: content of the **bags**, the

@@ -54,7 +54,11 @@ redimensionnable (poignée du coin bas-droit ; **double-clic** sur sa barre de t
   par emplacement (nom en couleur de qualité, niveau d'objet, **niveau d'amélioration** —
   « Champion 4/6 » —, **enchantement** en vert et **gemmes** sous la pièce), et le contenu des **sacs**, de la
   **banque**, de la **banque de bataillon** et de la **banque de guilde** du personnage (nombre
-  d'objets, or de la guilde, date du relevé) ;
+  d'objets, or de la guilde, date du relevé) ; sur **WoW Forever**, aussi les **sacs posés** : par exemple
+  « Sac à dos : 16 · 6 · 8 · 2 sans sac · Récolte : 10 » pour les sacs (l'emplacement réservé au sac de
+  récolte est à part), « Places de base : 24 · 6 · 1 acheté(s) sans sac » pour la banque (seuls les
+  emplacements achetés sont comptés) ; dans la fiche, un **clic** sur cette ligne donne chaque
+  emplacement et le nom de son sac ;
 - **clic gauche** sur un personnage : sa **fiche** (le même détail) reste affichée dans un cadre
   **déplaçable** (glisser) ; on peut en ouvrir plusieurs pour comparer ; la **croix** en haut à
   droite la ferme. Un **clic** (gauche ou droit) sur une ligne marquée « » » affiche son détail :
@@ -249,6 +253,7 @@ other language).*
 
 ## Version
 
+`2.19.0` : WoW Forever : **sacs posés** de chaque personnage, sous la ligne « Sacs » et la ligne « Banque » de sa fiche (et au survol des icônes de sacs et banques) : taille de chaque sac, emplacements sans sac, **sac de récolte** à part, emplacements de banque **achetés**, avec ou sans sac ; clic : le détail, un emplacement par ligne. Chaque personnage doit se connecter une fois avec cette version, et rouvrir sa banque pour les sacs de banque.
 `2.18.0` : **clic sur un objet trouvé** par la recherche : son infobulle ; fiche du contenu d'un sac ou d'une banque (et des cumuls) : **champ de recherche** sous le titre, qui filtre ses objets par nom ; en-tête de la liste : métiers de récolte et secondaires (secourisme, pêche, cuisine, minage, herboristerie) **collés à droite**, les autres à gauche.
 `2.17.0` : avec Polypode 2.36, les textes de ses fenêtres suivent l'option **Police du thème Polypode** (police du jeu, Alegreya Sans, Arial Narrow ou Fira Sans Light), changée tout de suite. Avec un autre thème, ou une version plus ancienne de Polypode, rien ne change.
 `2.16.1` : avec Polypode 2.35, ses menus passent par le menu de Polypode dans l'**interface manette** de Blizzard : plus de « Polypode a été bloqué à cause d'une action qui n'est utilisable que par l'IU de Blizzard » à leur fermeture. À la souris, rien ne change.

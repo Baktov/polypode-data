@@ -768,6 +768,82 @@ local function ContainerEntries(data)
 	return entries
 end
 
+-- SACS POSÉS (WoW Forever, relevés avec les sections B et K, voir Data.lua ; 2.19.0) : { label,
+-- slots, itemID, kind } dans l'ordre des emplacements ; kind : « base » (sac à dos, places de base
+-- de la banque), « bag » ou « reagent » (sac de récolte). Vide si non relevés.
+-- Dans un bloc et par ns : le fichier est près des 200 locales permises par Lua.
+do
+local function BagSlots(code, data)
+	local list = {}
+	local function Add(slotKey, label, kind)
+		local slots, itemID = tostring(data and data[slotKey] or ""):match("^(%d+)/(%d+)$")
+		if slots then
+			itemID = tonumber(itemID)
+			list[#list + 1] = { label = label, slots = tonumber(slots), itemID = itemID ~= 0 and itemID or nil, kind = kind }
+		end
+	end
+	if code == "B" then
+		Add("s0", L["Sac à dos"], "base")
+		for i = 1, 9 do
+			Add("s" .. i, L["Sac %d"]:format(i), "bag")
+		end
+		Add("r", L["Sac de récolte"], "reagent")
+	elseif code == "K" then
+		Add("s1", L["Places de base"], "base")
+		for i = 2, 19 do
+			Add("s" .. i, L["Emplacement acheté %d"]:format(i - 1), "bag")
+		end
+	end
+	return list
+end
+
+-- Résumé d'une ligne : taille de chaque sac posé (avec son icône), puis les emplacements sans sac
+-- et le sac de récolte ; nil si non relevés.
+function ns.BagSlotsText(code, data)
+	local parts, empty = {}, 0
+	local reagent
+	for _, bag in ipairs(BagSlots(code, data)) do
+		local size = bag.itemID and (Icon(ItemIcon(bag.itemID)) .. " " .. bag.slots) or bag.slots > 0 and tostring(bag.slots) or nil
+		if bag.kind == "base" then
+			parts[#parts + 1] = L["%s : %s"]:format(bag.label, bag.slots)
+		elseif bag.kind == "reagent" then
+			reagent = L["Récolte : %s"]:format(size or Gray(L["vide"]))
+		elseif size then
+			parts[#parts + 1] = size
+		else
+			empty = empty + 1
+		end
+	end
+	if empty > 0 then
+		parts[#parts + 1] = Gray((code == "K" and L["%d acheté(s) sans sac"] or L["%d sans sac"]):format(empty))
+	end
+	parts[#parts + 1] = reagent
+	return #parts > 0 and table.concat(parts, " · ") or nil
+end
+
+-- Fiche des sacs posés : un emplacement par ligne.
+function ns.BagSlotEntries(code, data)
+	local entries = {}
+	for _, bag in ipairs(BagSlots(code, data)) do
+		local itemID = bag.itemID
+		local text
+		if itemID then
+			local _, colored = ItemName(itemID)
+			text = Icon(ItemIcon(itemID)) .. " " .. (colored or L["objet n° %s"]:format(itemID))
+				.. Gray(" (" .. L["%d places"]:format(bag.slots) .. ")") .. DETAIL_MARK
+		elseif bag.kind == "base" or bag.slots > 0 then
+			text = L["%d places"]:format(bag.slots)
+		else
+			text = Gray(L["vide"])
+		end
+		entries[#entries + 1] = { text = L["%s : %s"]:format(bag.label, text), detail = itemID and function()
+			ShowItem(itemID)
+		end or nil, hint = itemID and L["Clic : infobulle de l'objet"] or nil }
+	end
+	return entries
+end
+end
+
 -- FICHE D'UN MÉTIER (clic sur un métier dans la fiche d'un personnage) : ses objets (outil,
 -- accessoires : section E, emplacements notés g<métier> dans T), puis ses recettes apprises
 -- (section R, relevée fenêtre du métier ouverte) par extension, repliables (repliées par défaut,
@@ -1053,7 +1129,7 @@ local function CharacterEntries(key, noEquipment)
 	for _, container in ipairs(CharacterContainers(key)) do
 		local total, distinct = ContainerCount(container.data)
 		containers[#containers + 1] = { "  " .. container.label .. L[" : %d objets (%d différents)"]:format(total, distinct),
-			container.open, container.note }
+			container.open, container.note, container }
 	end
 	local guild = identity.gu
 	local guildBank = guild and GuildBanks()[guild]
@@ -1063,6 +1139,17 @@ local function CharacterEntries(key, noEquipment)
 		for _, line in ipairs(containers) do
 			Add(line[1], line[2], L["Clic : contenu détaillé"])
 			entries[#entries].note = line[3]
+			-- Sacs posés (WoW Forever), sous la ligne des sacs et celle de la banque.
+			local container = line[4]
+			local bags = ns.BagSlotsText(container.code, container.data)
+			if bags then
+				Add("      " .. bags, function()
+					OpenCard((container.code == "K" and L["Sacs de la banque de %s"] or L["Sacs portés par %s"])
+						:format(P.GetDisplayName(key)), function()
+						return ns.BagSlotEntries(container.code, Sections(key)[container.code])
+					end)
+				end, L["Clic : détail des emplacements de sac"])
+			end
 		end
 		if not (entry and entry.t.K) then
 			Add("  " .. Gray(L["Banque vide ou banque pas encore relevée"]))
@@ -1338,6 +1425,10 @@ local function OwnContainerTooltip(owner, code)
 		local money = code == "G" and tonumber(container.data.m)
 		if money then
 			GameTooltip:AddLine(FormatGold(money), 1, 1, 1)
+		end
+		local bags = ns.BagSlotsText(code, container.data)
+		if bags then
+			GameTooltip:AddLine(bags, 1, 1, 1)
 		end
 		if container.version then
 			GameTooltip:AddLine(L["Relevé %s"]:format(FormatWhen(container.version)), 0.6, 0.6, 0.6)
@@ -2236,6 +2327,10 @@ local function CellIconTooltip(button)
 	local money = container.code == "G" and tonumber(container.data.m)
 	if money then
 		GameTooltip:AddLine(FormatGold(money), 1, 1, 1)
+	end
+	local bags = ns.BagSlotsText(container.code, container.data)
+	if bags then
+		GameTooltip:AddLine(bags, 1, 1, 1)
 	end
 	if container.version then
 		GameTooltip:AddLine(L["Relevé %s"]:format(FormatWhen(container.version)), 0.6, 0.6, 0.6)

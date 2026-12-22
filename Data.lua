@@ -17,7 +17,8 @@ local L = ns.L
 --   E équipement : <emplacement 1-19> = « niveau d'objet@chaîne d'objet » (la chaîne du lien,
 --     « itemID:enchantement:gemmes...:bonus... », sans « item: » : enchantement, gemmes et
 --     améliorations compris ; les « : » passent, seuls « , » et « = » séparent) ;
---   B sacs, K banque du personnage, A banque de bataillon : i<itemID> = nombre.
+--   B sacs, K banque du personnage, A banque de bataillon : i<itemID> = nombre ;
+--     WoW Forever, B et K : aussi les sacs posés (voir SACS POSÉS), s<n> et r = « places/itemID » ;
 --   R recettes apprises (fenêtre du métier ouverte) : r<recipeID> = métier d'extension,
 --     c<métier d'extension> = « métier de base/extension » (voir RECETTES APPRISES) ;
 --   T contient aussi g<p1...> = emplacements des objets du métier (section E, 20 et plus).
@@ -236,6 +237,39 @@ function ns.IsGuildBankOpen()
 	return guildBankOpen
 end
 
+-- SACS POSÉS (WoW Forever seulement, 2.19.0 : la banque y a des emplacements achetés où l'on pose
+-- des sacs ; sur Retail ce sont des onglets) : « places/itemID du sac » (0/0 = emplacement vide).
+--   B : s0 sac à dos, s1 à s4 sacs, r emplacement réservé au sac de récolte (ReagentBag) ;
+--   K : s1 places de base (sans sac), s2 et suivants = emplacements achetés, et eux seuls.
+local function HasBankBags()
+	return C_Bank ~= nil and C_Bank.ShouldUsePlayerBagsInBank ~= nil and C_Bank.ShouldUsePlayerBagsInBank() == true
+end
+
+local function ReadBagSlots(kind, data)
+	local index = Enum and Enum.BagIndex
+	if not (index and HasBankBags()) then
+		return
+	end
+	local function Add(key, bag, itemID)
+		data[key] = (C_Container.GetContainerNumSlots(bag) or 0) .. "/" .. (itemID or 0)
+	end
+	if kind == "B" and C_Container.ContainerIDToInventoryID then
+		for name, bag in pairs(index) do
+			if name == "Backpack" then
+				Add("s0", bag)
+			elseif BagKind(name) == "B" then
+				Add(name == "ReagentBag" and "r" or "s" .. bag, bag,
+					GetInventoryItemID("player", C_Container.ContainerIDToInventoryID(bag)))
+			end
+		end
+	elseif kind == "K" and C_Bank.FetchPurchasedBankTabIDs and index.Characterbanktab then
+		for i, bag in ipairs(C_Bank.FetchPurchasedBankTabIDs(Enum.BankType.Character) or {}) do
+			local info = i > 1 and C_Container.GetContainerItemInfo(index.Characterbanktab, i) or nil
+			Add("s" .. i, bag, info and info.itemID)
+		end
+	end
+end
+
 -- Contenu des sacs de kind, ou nil si aucun emplacement n'est lisible (banque pas encore chargée :
 -- un relevé vide remplacerait le bon). Banque de bataillon : a = compte Battle.net (token), pour
 -- ne garder qu'une copie par compte (voir BANQUES PARTAGÉES).
@@ -263,6 +297,7 @@ local function ReadContainers(kind)
 			end
 		end
 	end
+	pcall(ReadBagSlots, kind, data) -- une API qui change ne doit pas empêcher le relevé du contenu
 	return data
 end
 
@@ -707,7 +742,17 @@ end
 -- aux clients connectés (sauf send == false, à la déconnexion).
 -- Sections dont un relevé vide est suspect (jeu pas prêt ou en train de quitter) : il ne
 -- remplace pas un relevé non vide. Identité : niveau 0, ou niveau d'objet tombé à 0, suspect de même.
-local KEEP_IF_EMPTY = { E = true, B = true, T = true }
+local KEEP_IF_EMPTY = { E = true, T = true }
+
+-- Au moins un objet (i<itemID>) dans un relevé de sacs.
+local function HasItems(data)
+	for key in pairs(data or {}) do
+		if tostring(key):match("^i%d+$") then
+			return true
+		end
+	end
+	return false
+end
 
 local function Suspicious(section, data, old)
 	if section == "I" then
@@ -715,6 +760,9 @@ local function Suspicious(section, data, old)
 		-- avant PLAYER_LEAVING_WORLD), l'or et la guilde avec ; ce relevé effacerait les bons.
 		local oldIlvl = old and tonumber(old.i) or 0
 		return (tonumber(data.l) or 0) <= 0 or (data.i ~= nil and tonumber(data.i) <= 0 and oldIlvl > 0)
+	end
+	if section == "B" then
+		return not HasItems(data) and HasItems(old) -- les sacs posés ne comptent pas
 	end
 	return KEEP_IF_EMPTY[section] and next(data) == nil and old ~= nil and next(old) ~= nil
 end
@@ -895,7 +943,7 @@ events:RegisterEvent("PLAYER_LEAVING_WORLD")
 for _, event in ipairs({
 	"PLAYER_ENTERING_WORLD", "PLAYER_LEVEL_UP", "PLAYER_MONEY", "ZONE_CHANGED_NEW_AREA",
 	"PLAYER_SPECIALIZATION_CHANGED", "PLAYER_EQUIPMENT_CHANGED", "SKILL_LINES_CHANGED", "ACHIEVEMENT_EARNED",
-	"BAG_UPDATE_DELAYED", "BANKFRAME_OPENED", "BANKFRAME_CLOSED", "PLAYERBANKSLOTS_CHANGED",
+	"BAG_UPDATE_DELAYED", "BAG_CONTAINER_UPDATE", "BANKFRAME_OPENED", "BANKFRAME_CLOSED", "PLAYERBANKSLOTS_CHANGED",
 	"PLAYER_ACCOUNT_BANK_TAB_SLOTS_CHANGED", "BANK_TABS_CHANGED", "TIME_PLAYED_MSG",
 	"PLAYER_INTERACTION_MANAGER_FRAME_SHOW", "PLAYER_INTERACTION_MANAGER_FRAME_HIDE", -- banque de guilde
 	"GUILDBANKBAGSLOTS_CHANGED", "GUILDBANK_UPDATE_MONEY", "PLAYER_GUILD_UPDATE",
