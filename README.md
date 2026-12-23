@@ -50,7 +50,9 @@ redimensionnable (poignée du coin bas-droit ; **double-clic** sur sa barre de t
   depuis la fiche du personnage), **Or**, **Temps de jeu**, **Vu**
   (« en ligne » en vert, ou quand le personnage a été vu connecté) ;
 - **au survol d'un personnage**, le détail : race, classe, spécialisation, faction, zone, niveau
-  d'objet, or, temps de jeu, **tous les métiers** (niveau / maximum), **l'équipement** emplacement
+  d'objet, or, temps de jeu, **tous les métiers** (niveau / maximum ; sur **WoW Forever**, aussi le
+  **crochetage** des voleurs, puis les **compétences** : Défense et armes, en vert au maximum du niveau
+  actuel), **l'équipement** emplacement
   par emplacement (nom en couleur de qualité, niveau d'objet, **niveau d'amélioration** —
   « Champion 4/6 » —, **enchantement** en vert et **gemmes** sous la pièce), et le contenu des **sacs**, de la
   **banque**, de la **banque de bataillon** et de la **banque de guilde** du personnage (nombre
@@ -253,6 +255,7 @@ other language).*
 
 ## Version
 
+`2.20.0` : WoW Forever : **crochetage** des voleurs avec les métiers (fiche, survol, meilleur niveau dans l'en-tête) et nouvelle rubrique **Compétences** : Défense et armes, en vert au maximum du niveau actuel. Chaque personnage doit se connecter une fois avec cette version.
 `2.19.1` : ligne des sacs posés : tailles seules, sans icônes (elles se dessinaient sur le texte quand la ligne était trop longue) ; les icônes restent dans le détail, au clic.
 `2.19.0` : WoW Forever : **sacs posés** de chaque personnage, sous la ligne « Sacs » et la ligne « Banque » de sa fiche (et au survol des icônes de sacs et banques) : taille de chaque sac, emplacements sans sac, **sac de récolte** à part, emplacements de banque **achetés**, avec ou sans sac ; clic : le détail, un emplacement par ligne. Chaque personnage doit se connecter une fois avec cette version, et rouvrir sa banque pour les sacs de banque.
 `2.18.0` : **clic sur un objet trouvé** par la recherche : son infobulle ; fiche du contenu d'un sac ou d'une banque (et des cumuls) : **champ de recherche** sous le titre, qui filtre ses objets par nom ; en-tête de la liste : métiers de récolte et secondaires (secourisme, pêche, cuisine, minage, herboristerie) **collés à droite**, les autres à gauche.

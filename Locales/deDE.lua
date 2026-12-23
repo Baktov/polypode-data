@@ -47,6 +47,7 @@ P.AddTranslations(ns.L, "deDE", {
 	["Niveau d'objet"] = "Gegenstandsstufe",
 	["Niveau d'objet moyen équipé."] = "Durchschnittliche angelegte Gegenstandsstufe.",
 	["Métiers"] = "Berufe",
+	["Compétences"] = "Fertigkeiten",
 	["Métiers principaux et leur niveau (tous les métiers au survol d'un personnage)."] = "Hauptberufe und ihre Stufe (alle Berufe beim Überfahren eines Charakters).",
 	["Second métier principal et son niveau."] = "Zweiter Hauptberuf und seine Stufe.",
 	["Or"] = "Gold",

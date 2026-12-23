@@ -14,6 +14,8 @@ local L = ns.L
 --     f faction, g or (pièces de cuivre), z zone, p temps de jeu (s) relevé à la date pa ;
 --   T métiers : p1 / p2 principaux, s1 / s2 / s3 archéologie, pêche, cuisine =
 --     « skillLine/niveau/max/icône/nom » ;
+--   W compétences (WoW Forever, voir COMPÉTENCES) : <skillID> = « genre/niveau/max/nom », genre
+--     a arme, d défense, c crochetage ;
 --   E équipement : <emplacement 1-19> = « niveau d'objet@chaîne d'objet » (la chaîne du lien,
 --     « itemID:enchantement:gemmes...:bonus... », sans « item: » : enchantement, gemmes et
 --     améliorations compris ; les « : » passent, seuls « , » et « = » séparent) ;
@@ -37,7 +39,7 @@ local L = ns.L
 --   DATA:token:clé:section:flag:version:k=v,k=v,... — une section (flag N premier fragment,
 --     + suite), en réponse à DATAREQ, et aux clients connectés 10 s après un changement.
 
-ns.SECTIONS = { "I", "T", "E", "B", "K", "A", "G", "R" }
+ns.SECTIONS = { "I", "T", "E", "B", "K", "A", "G", "R", "W" }
 
 local SCAN_DELAY = 2 -- secondes : regroupe les rafales d'événements (sacs, or)
 local SEND_DELAY = 10 -- secondes : envoi des sections modifiées aux clients connectés
@@ -170,6 +172,44 @@ local function ReadProfessions()
 				end
 			end
 		end
+	end
+	return data
+end
+
+-- COMPÉTENCES (WoW Forever, 2.20.0) : crochetage, compétences d'arme et Défense, par C_SkillInfo
+-- (onglet « Compétences » du personnage ; le jeu y masque les compétences de classe, dont le
+-- crochetage, mais l'API les donne). Lignes d'un groupe replié dans cet onglet absentes de la liste :
+-- relues par leur numéro, sinon la dernière valeur connue est gardée (une compétence ne se perd pas).
+local WEAPON_CATEGORY = 6
+local SPECIAL_SKILLS = { [95] = "d", [633] = "c" } -- Défense, crochetage
+
+local function ReadSkills()
+	local api = C_SkillInfo
+	if (select(4, GetBuildInfo()) or 0) >= 100000 or not (api and api.GetNumSkillLines and api.GetSkillLineInfo) then
+		return nil
+	end
+	local data = {}
+	local function Note(info)
+		if type(info) ~= "table" or info.isHeader or (info.rank or 0) <= 0 or (info.maxRank or 0) <= 0 then
+			return
+		end
+		local kind = SPECIAL_SKILLS[info.skillID] or (info.skillLineCategoryID == WEAPON_CATEGORY and "a")
+		if kind then
+			data[tostring(info.skillID)] = table.concat({ kind, info.rank, info.maxRank, Clean(info.name) }, "/")
+		end
+	end
+	for index = 1, api.GetNumSkillLines() or 0 do
+		Note(api.GetSkillLineInfo(index))
+	end
+	local own = store and store[P.GetCharKey()]
+	for id, value in pairs(own and own.s.W or {}) do
+		if not data[id] and api.GetSkillLineInfoByID then
+			local ok, info = pcall(api.GetSkillLineInfoByID, tonumber(id))
+			if ok then
+				Note(info)
+			end
+		end
+		data[id] = data[id] or value
 	end
 	return data
 end
@@ -418,6 +458,7 @@ local READERS = {
 		return ns.ReadGuildBank()
 	end,
 	R = ReadRecipes,
+	W = ReadSkills,
 }
 
 -- BANQUE DE GUILDE : à l'ouverture, tous les onglets visibles sont demandés au serveur

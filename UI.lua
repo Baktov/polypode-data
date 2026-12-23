@@ -217,6 +217,33 @@ local function Professions(key)
 	return list
 end
 
+-- Compétences d'un personnage (section W, WoW Forever) : crochetage à part (ou nil), puis liste
+-- { kind, level, max, name } : Défense en tête, armes de la plus haute à la plus basse.
+ns.LOCKPICKING_ICON = "Interface\\Icons\\Spell_Nature_MoonKey"
+function ns.Skills(key)
+	local lockpicking, list = nil, {}
+	for id, value in pairs(Sections(key).W or {}) do
+		local kind, level, maxLevel, name = tostring(value):match("^(%a)/(%d+)/(%d+)/(.*)$")
+		if kind then
+			local skill = { id = tonumber(id), kind = kind, level = tonumber(level), max = tonumber(maxLevel), name = name }
+			if kind == "c" then
+				lockpicking = skill
+			else
+				list[#list + 1] = skill
+			end
+		end
+	end
+	table.sort(list, function(a, b)
+		if a.kind ~= b.kind then
+			return a.kind == "d"
+		elseif a.level ~= b.level then
+			return a.level > b.level
+		end
+		return a.name < b.name
+	end)
+	return lockpicking, list
+end
+
 -- Meilleur niveau de chaque métier parmi tous les personnages (en-tête de la liste, 2.11.0) :
 -- { skillLine, icon, name, level, key, main }, métiers principaux d'abord, puis par nom.
 local function BestProfessions()
@@ -229,6 +256,12 @@ local function BestProfessions()
 				best[id] = { skillLine = id, icon = profession.icon, name = profession.name, level = profession.level,
 					key = key, main = profession.slot == "p1" or profession.slot == "p2" }
 			end
+		end
+		-- Crochetage (WoW Forever) : avec les métiers, sans recettes.
+		local lockpicking = ns.Skills(key)
+		if lockpicking and (not best[lockpicking.id] or lockpicking.level > best[lockpicking.id].level) then
+			best[lockpicking.id] = { skillLine = lockpicking.id, icon = ns.LOCKPICKING_ICON, name = lockpicking.name,
+				level = lockpicking.level, key = key, main = false, noRecipes = true }
 		end
 	end
 	local list = {}
@@ -1079,7 +1112,8 @@ local function CharacterEntries(key, noEquipment)
 	Add(L["Vu : %s"]:format(SeenText(key)))
 
 	local professions = Professions(key)
-	if #professions > 0 then
+	local lockpicking, skills = ns.Skills(key)
+	if #professions > 0 or lockpicking then
 		Add(" ")
 		Add("|cffffd200" .. L["Métiers"] .. "|r")
 		-- Deux colonnes : principaux côte à côte, puis secondaires deux par deux.
@@ -1095,6 +1129,22 @@ local function CharacterEntries(key, noEquipment)
 			end, hint, second and ProfessionText(second) or nil, second and function()
 				OpenProfessionCard(key, second.slot)
 			end or nil)
+		end
+		if lockpicking then
+			Add("  " .. Icon(ns.LOCKPICKING_ICON) .. " "
+				.. L["%s : %s/%s"]:format(lockpicking.name, lockpicking.level, lockpicking.max))
+		end
+	end
+	-- Défense et armes (WoW Forever), deux par ligne ; au maximum du niveau actuel : en vert.
+	if #skills > 0 then
+		Add(" ")
+		Add("|cffffd200" .. L["Compétences"] .. "|r")
+		local function SkillText(skill)
+			local text = L["%s : %s/%s"]:format(skill.name, skill.level, skill.max)
+			return skill.level >= skill.max and ("|cff40ff40" .. text .. "|r") or text
+		end
+		for i = 1, #skills, 2 do
+			Add("  " .. SkillText(skills[i]), nil, nil, skills[i + 1] and SkillText(skills[i + 1]) or nil)
 		end
 	end
 
@@ -1393,14 +1443,18 @@ local function ProfessionHeaderButton(panel, index)
 	highlight:SetAllPoints()
 	highlight:SetColorTexture(1, 1, 1, 0.1)
 	button:SetScript("OnClick", function(self)
-		OpenAllRecipes(self.profession)
+		if not self.profession.noRecipes then
+			OpenAllRecipes(self.profession)
+		end
 	end)
 	button:SetScript("OnEnter", function(self)
 		local profession = self.profession
 		GameTooltip:SetOwner(self, "ANCHOR_TOP")
 		GameTooltip:AddLine(profession.name)
 		GameTooltip:AddLine(L["Meilleur niveau : %s (%s)"]:format(profession.level, CharacterName(profession.key)), 1, 1, 1)
-		GameTooltip:AddLine(L["Clic : recettes de tous les personnages"], 0.6, 0.6, 0.6)
+		if not profession.noRecipes then
+			GameTooltip:AddLine(L["Clic : recettes de tous les personnages"], 0.6, 0.6, 0.6)
+		end
 		ShowTooltip()
 	end)
 	button:SetScript("OnLeave", GameTooltip_Hide)
@@ -3482,8 +3536,8 @@ function ns.Refresh()
 		anyBags = anyBags or bagsShown[index]
 	end
 	-- Métiers : à gauche après les cumuls, sauf récolte et secondaires (skillLine), collés au bord
-	-- droit dans cet ordre : secourisme, pêche, cuisine, minage, herboristerie (2.18.0).
-	local RIGHT_PROFESSION_RANK = { [129] = 1, [356] = 2, [185] = 3, [186] = 4, [182] = 5 }
+	-- droit dans cet ordre : crochetage, secourisme, pêche, cuisine, minage, herboristerie (2.18.0).
+	local RIGHT_PROFESSION_RANK = { [633] = 0, [129] = 1, [356] = 2, [185] = 3, [186] = 4, [182] = 5 }
 	local professions, leftProfessions, rightProfessions = characters and BestProfessions() or {}, {}, {}
 	for _, profession in ipairs(professions) do
 		local list = RIGHT_PROFESSION_RANK[profession.skillLine] and rightProfessions or leftProfessions

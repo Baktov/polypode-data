@@ -47,6 +47,7 @@ P.AddTranslations(ns.L, "enUS", {
 	["Niveau d'objet"] = "Item level",
 	["Niveau d'objet moyen équipé."] = "Average equipped item level.",
 	["Métiers"] = "Professions",
+	["Compétences"] = "Skills",
 	["Métiers principaux et leur niveau (tous les métiers au survol d'un personnage)."] = "Main professions and their level (all professions when hovering a character).",
 	["Second métier principal et son niveau."] = "Second main profession and its level.",
 	["Or"] = "Gold",

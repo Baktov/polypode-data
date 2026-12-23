@@ -49,7 +49,8 @@ The **Data** button (title bar of the Polypode window) or `/poly data` opens a r
   **Gold**, **Time played**,
   **Seen** ("online" in green, or when the character was last seen logged in);
 - **when hovering a character**, the details: race, class, specialization, faction, zone, item
-  level, gold, time played, **all professions** (level / maximum), **equipment** slot by slot (name
+  level, gold, time played, **all professions** (level / maximum; on **WoW Forever**, also rogues' **lockpicking**, then
+  **skills**: Defense and weapons, green at the maximum for the current level), **equipment** slot by slot (name
   in quality color, item level, **upgrade level** such as "Champion 4/6", **enchantment** in green
   and **gems** below the piece), and the content of the character's **bags**, **bank**, **warband
   bank** and **guild bank** (number of items, guild gold, date of the record); on **WoW Forever**, also

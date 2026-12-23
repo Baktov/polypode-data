@@ -47,6 +47,7 @@ P.AddTranslations(ns.L, "esES", {
 	["Niveau d'objet"] = "Nivel de objeto",
 	["Niveau d'objet moyen équipé."] = "Nivel de objeto medio equipado.",
 	["Métiers"] = "Profesiones",
+	["Compétences"] = "Habilidades",
 	["Métiers principaux et leur niveau (tous les métiers au survol d'un personnage)."] = "Profesiones principales y su nivel (todas las profesiones al pasar el ratón por un personaje).",
 	["Second métier principal et son niveau."] = "Segunda profesión principal y su nivel.",
 	["Or"] = "Oro",
