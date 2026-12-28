@@ -198,6 +198,14 @@ l'équipement de tous les personnages. Chaque ligne donne le total et, à droite
 noms d'objets encore inconnus du jeu sont demandés au serveur, la liste se complète seule. Un **clic**
 sur un objet trouvé ouvre son infobulle (épinglée, comme un lien d'objet).
 
+### Nombre possédé dans l'infobulle des objets
+
+Sous l'infobulle de tout objet (sacs, liens, cumuls...) : **Polypode, tous comptes** et le nombre total
+possédé (sacs, banques, équipement, banque de bataillon et banques de guilde), puis une ligne par
+possesseur, avec l'endroit et la **date du relevé** (8 au plus). Les personnages de vos autres comptes sont
+comptés, grâce à la synchro : le total peut donc dépasser celui de la ligne « Inventaire » de Baganator
+(Syndicator), qui ne connaît que le compte connecté.
+
 ### Options
 
 Options → AddOns → Polypode → **Data**, ou bouton **Options** (le plus à gauche de la barre de titre de
@@ -208,6 +216,7 @@ options** (nécessite Polypode 0.57 ; sinon le panneau d'options) :
 | Option | Défaut | Effet |
 |---|---|---|
 | Contenu des sacs et banques | Liste | Affichage du contenu détaillé d'un sac ou d'une banque (clic sur sa ligne dans la fiche d'un personnage, ou sur une icône de l'en-tête) : **Liste** (une ligne par objet, avec son nom et son nombre) ou **Icônes** (grille d'icônes comme les sacs de WoW : nombre sur l'icône, bordure de la couleur de qualité, nom et détail dans l'infobulle, clic = infobulle épinglée) ou, si [Baganator](https://www.curseforge.com/wow/addons/baganator) est installé, **Baganator** (le clic ouvre la fenêtre de Baganator, comme à l'ouverture des sacs, pour les personnages qu'il connaît — ceux joués sur ce PC, la banque de bataillon de ce compte, leurs banques de guilde ; les autres s'affichent en icônes). Réglage commun à tous les personnages |
+| Nombre possédé dans les infobulles d'objet | Oui | Ajoute à l'infobulle d'un objet le nombre possédé par tous vos personnages, sur tous vos comptes, avec qui, où et la date du relevé |
 
 ---
 
@@ -255,6 +264,7 @@ other language).*
 
 ## Version
 
+`2.21.0` : **nombre possédé dans l'infobulle de tout objet** : ligne « Polypode, tous comptes », puis qui le possède, où, et la date du relevé, y compris les personnages de vos autres comptes (que la ligne « Inventaire » de Baganator / Syndicator ne connaît pas). Option pour la retirer.
 `2.20.0` : WoW Forever : **crochetage** des voleurs avec les métiers (fiche, survol, meilleur niveau dans l'en-tête) et nouvelle rubrique **Compétences** : Défense et armes, en vert au maximum du niveau actuel. Chaque personnage doit se connecter une fois avec cette version.
 `2.19.1` : ligne des sacs posés : tailles seules, sans icônes (elles se dessinaient sur le texte quand la ligne était trop longue) ; les icônes restent dans le détail, au clic.
 `2.19.0` : WoW Forever : **sacs posés** de chaque personnage, sous la ligne « Sacs » et la ligne « Banque » de sa fiche (et au survol des icônes de sacs et banques) : taille de chaque sac, emplacements sans sac, **sac de récolte** à part, emplacements de banque **achetés**, avec ou sans sac ; clic : le détail, un emplacement par ligne. Chaque personnage doit se connecter une fois avec cette version, et rouvrir sa banque pour les sacs de banque.

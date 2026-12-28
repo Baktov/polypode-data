@@ -221,4 +221,8 @@ P.AddTranslations(ns.L, "deDE", {
 	["Ranger (sacs vers la banque ouverte)"] = "Einlagern (Taschen in die offene Bank)",
 	["Maj + clic droit : ranger (comme le bouton « Ranger » : objets des sacs déjà présents dans la banque ouverte) ; pendant le rangement, Maj + clic droit pour l'arrêter."] = "Umschalt + Rechtsklick: einlagern (wie die Schaltfläche »Einlagern«: Taschengegenstände, die bereits in der geöffneten Bank liegen); während des Einlagerns Umschalt + Rechtsklick zum Anhalten.",
 	["données des personnages (or, métiers, équipement, sacs, banques)"] = "Charakterdaten (Gold, Berufe, Ausrüstung, Taschen, Banken)",
+	["Nombre possédé dans les infobulles d'objet"] = "Besitzanzahl in Gegenstands-Tooltips",
+	["Ajoute à l'infobulle d'un objet le nombre possédé par tous vos personnages, sur tous vos comptes, avec qui le possède, où, et la date du relevé."] = "Zeigt im Tooltip eines Gegenstands, wie viele alle eure Charaktere auf allen euren Accounts besitzen, wer ihn besitzt, wo, und das Datum der Erfassung.",
+	["Polypode, tous comptes"] = "Polypode, alle Accounts",
+	["et %d autre(s)"] = "und %d weitere",
 })

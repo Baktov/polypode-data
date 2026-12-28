@@ -186,6 +186,14 @@ bank, "Guild ..." for a guild bank); the tooltip says where (bags, bank, equippe
 yet known by the game are requested from the server, and the list fills in by itself. A **click**
 on an item found opens its tooltip (pinned, like an item link).
 
+### Owned count in item tooltips
+
+Below the tooltip of any item (bags, links, totals...): **Polypode, all accounts** and the total number owned
+(bags, banks, equipment, warband bank and guild banks), then one line per owner, with the place and the
+**date of the record** (8 at most). Characters of your other accounts are counted, through the sync: the
+total can therefore exceed the "Inventory" line of Baganator (Syndicator), which only knows the logged-in
+account.
+
 ### Options
 
 Options > AddOns > Polypode > **Data**, or the **Options** button (far left of the window's title
@@ -196,6 +204,7 @@ Polypode 0.57; otherwise the options panel):
 | Option | Default | Effect |
 |---|---|---|
 | Bag and bank content | List | Display of the detailed content of a bag or bank (click on its line in a character's sheet, or on an icon of the header): **List** (one line per item, with its name and count) or **Icons** (grid of icons like WoW bags: count on the icon, border in quality color, name and details in the tooltip, click = pinned tooltip) or, if [Baganator](https://www.curseforge.com/wow/addons/baganator) is installed, **Baganator** (the click opens Baganator's window, as when opening your bags, for the characters it knows — those played on this PC, this account's warband bank, their guild banks; the others are shown as icons). Setting shared by all characters |
+| Owned count in item tooltips | Yes | Adds to an item's tooltip the number owned by all your characters, on all your accounts, with who, where and the date of the record |
 
 ---
 

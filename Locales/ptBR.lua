@@ -221,4 +221,8 @@ P.AddTranslations(ns.L, "ptBR", {
 	["Ranger (sacs vers la banque ouverte)"] = "Depositar (bolsas no banco aberto)",
 	["Maj + clic droit : ranger (comme le bouton « Ranger » : objets des sacs déjà présents dans la banque ouverte) ; pendant le rangement, Maj + clic droit pour l'arrêter."] = "Shift + clique direito: depositar (como o botão \"Depositar\": itens das bolsas já presentes no banco aberto); durante o depósito, Shift + clique direito para pará-lo.",
 	["données des personnages (or, métiers, équipement, sacs, banques)"] = "dados dos personagens (ouro, profissões, equipamento, bolsas, bancos)",
+	["Nombre possédé dans les infobulles d'objet"] = "Quantidade possuída nas dicas de itens",
+	["Ajoute à l'infobulle d'un objet le nombre possédé par tous vos personnages, sur tous vos comptes, avec qui le possède, où, et la date du relevé."] = "Adiciona à dica de um item a quantidade possuída por todos os seus personagens, em todas as suas contas, com quem o possui, onde e a data do registro.",
+	["Polypode, tous comptes"] = "Polypode, todas as contas",
+	["et %d autre(s)"] = "e mais %d",
 })

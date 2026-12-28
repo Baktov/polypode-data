@@ -342,6 +342,10 @@ local function GuildBanks()
 	return banks
 end
 
+-- Pour l'infobulle des objets (Tooltip.lua).
+ns.CharacterName, ns.FormatWhen = CharacterName, FormatWhen
+ns.WarbandBanks, ns.GuildBanks = WarbandBanks, GuildBanks
+
 -- BAGANATOR (option « Baganator ») : le contenu s'ouvre dans la vraie fenêtre de Baganator, comme
 -- ses propres résultats de recherche (ItemViewCommon/Search.lua de Baganator : événements BagShow,
 -- BankShow, GuildShow de Baganator.CallbackRegistry, hors de son API documentée, donc sous pcall).
@@ -733,6 +737,7 @@ local function EquippedItem(value)
 		return tonumber(itemID), tonumber(oldLevel), "item:" .. itemID
 	end
 end
+ns.EquippedItem = EquippedItem -- Tooltip.lua
 
 -- Motif Lua d'une chaîne de format WoW (« Enchanté : %s » → « ^Enchanté : (.+)$ »).
 local function FormatPattern(format)
@@ -3689,12 +3694,23 @@ local function BuildSettingsPanel()
 		end
 		return container:GetData()
 	end, totalTooltip)
+	-- Nombre possédé, tous comptes, sous l'infobulle des objets (Tooltip.lua) (2.21.0).
+	local ownedSetting = Settings.RegisterProxySetting(category, "POLYPODE_DATA_ITEM_TOOLTIP",
+		Settings.VarType.Boolean, L["Nombre possédé dans les infobulles d'objet"], true,
+		ns.ItemTooltipEnabled,
+		function(value)
+			PolypodeDataDB.itemTooltip = value and true or false
+		end)
+	local ownedTooltip = L["Ajoute à l'infobulle d'un objet le nombre possédé par tous vos personnages, sur tous vos "
+		.. "comptes, avec qui le possède, où, et la date du relevé."]
+	Settings.CreateCheckbox(category, ownedSetting, ownedTooltip)
 	Settings.RegisterAddOnCategory(category)
 	settingsCategory = category
 	-- Mêmes réglages dans la petite fenêtre du clic droit sur le bouton « Data » (Polypode 0.57.0).
 	settingsPopup = { key = "Data", title = L["Options de Polypode Data"], category = category,
 		items = { { kind = "dropdown", setting = setting, values = values, tooltip = tooltip },
-			{ kind = "dropdown", setting = totalSetting, values = totalValues, tooltip = totalTooltip } } }
+			{ kind = "dropdown", setting = totalSetting, values = totalValues, tooltip = totalTooltip },
+			{ kind = "check", setting = ownedSetting, tooltip = ownedTooltip } } }
 end
 
 local settingsEvents = CreateFrame("Frame")
