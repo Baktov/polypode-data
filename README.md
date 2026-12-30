@@ -264,7 +264,7 @@ other language).*
 
 ## Version
 
-`2.21.1` : infobulles : plus de mots seuls sur leur ligne, les textes longs étaient coupés deux fois.
+`2.21.1` : infobulles : plus de mots seuls sur leur ligne, les textes longs étaient coupés deux fois. Déclaré pour Retail 12.1.7.
 `2.21.0` : **nombre possédé dans l'infobulle de tout objet** : ligne « Polypode, tous comptes », puis qui le possède, où, et la date du relevé, y compris les personnages de vos autres comptes (que la ligne « Inventaire » de Baganator / Syndicator ne connaît pas). Option pour la retirer.
 `2.20.0` : WoW Forever : **crochetage** des voleurs avec les métiers (fiche, survol, meilleur niveau dans l'en-tête) et nouvelle rubrique **Compétences** : Défense et armes, en vert au maximum du niveau actuel. Chaque personnage doit se connecter une fois avec cette version.
 `2.19.1` : ligne des sacs posés : tailles seules, sans icônes (elles se dessinaient sur le texte quand la ligne était trop longue) ; les icônes restent dans le détail, au clic.
