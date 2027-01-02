@@ -38,8 +38,12 @@ The **Data** button (title bar of the Polypode window) or `/poly data` opens a r
   guilds), as a list or icons depending on the **Totals content** option; then one icon per **profession** with the best level
   reached among all characters (on hover: profession, level and character; **click**: recipes of that
   profession known by all characters, by expansion, with who knows them); gathering and secondary
-  professions (First Aid, Fishing, Cooking, Mining, Herbalism) sit against the right edge, the
-  others stay on the left;
+  professions (First Aid, Fishing, Cooking, Skinning, Mining, Herbalism) sit against the right edge, the
+  others stay on the left; a profession no character has keeps its icon, greyed and without a level;
+  window too narrow: icons only, levels on hover;
+- the **(by account)** checkbox, right of the table's **Character** title, lists the characters under one
+  header per **WoW account** (the ones you named in Polypode: Alt + click on a character); click a header
+  to collapse or expand the account; sorting applies within each account (requires Polypode 2.43);
 - a **borderless table** (aligned columns, headers explained on hover) lists every known
   character, the current character first: **Level**, **iLvl** (equipped item level),
   **Professions** (icon and level of the two main professions; **click**: items and recipes of that

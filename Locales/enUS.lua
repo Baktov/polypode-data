@@ -104,6 +104,7 @@ P.AddTranslations(ns.L, "enUS", {
 	["Pas encore relevées : ouvrez une fois la fenêtre de ce métier avec chaque personnage."] = "Not recorded yet: open this profession window once with each character.",
 	["Recettes : %s"] = "Recipes: %s",
 	["Meilleur niveau : %s (%s)"] = "Best level: %s (%s)",
+	["Aucun personnage n'a ce métier."] = "No character has this profession.",
 	["Clic : recettes de tous les personnages"] = "Click: recipes of all characters",
 	["Tous les sacs et toutes les banques"] = "All bags and all banks",
 	["Sans doublon : une banque de bataillon par compte, une banque de guilde par guilde."] = "No duplicates: one warband bank per account, one guild bank per guild.",

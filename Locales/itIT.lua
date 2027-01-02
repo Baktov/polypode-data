@@ -104,6 +104,7 @@ P.AddTranslations(ns.L, "itIT", {
 	["Pas encore relevées : ouvrez une fois la fenêtre de ce métier avec chaque personnage."] = "Non ancora rilevate: apri una volta la finestra di questa professione con ogni personaggio.",
 	["Recettes : %s"] = "Ricette: %s",
 	["Meilleur niveau : %s (%s)"] = "Livello migliore: %s (%s)",
+	["Aucun personnage n'a ce métier."] = "Nessun personaggio ha questa professione.",
 	["Clic : recettes de tous les personnages"] = "Clic: ricette di tutti i personaggi",
 	["Tous les sacs et toutes les banques"] = "Tutte le borse e tutte le banche",
 	["Sans doublon : une banque de bataillon par compte, une banque de guilde par guilde."] = "Senza doppioni: una banca della brigata per account, una banca di gilda per gilda.",

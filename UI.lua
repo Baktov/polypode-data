@@ -244,8 +244,34 @@ function ns.Skills(key)
 	return lockpicking, list
 end
 
+-- Tous les métiers du jeu, { skillLine, icône, principal } : ceux que personne n'a sont aussi dans
+-- l'en-tête, icône seule (2.22.0). Icônes de GetProfessionInfo (Retail et WoW Forever ont les leurs).
+ns.ALL_PROFESSIONS = (select(4, GetBuildInfo()) or 0) >= 100000 and {
+	{ 171, 4620669, true }, { 164, 4620670, true }, { 333, 4620672, true }, { 202, 4620673, true },
+	{ 773, 4620676, true }, { 755, 4620677, true }, { 165, 4620678, true }, { 197, 4620681, true },
+	{ 182, 4620675, true }, { 186, 4620679, true }, { 393, 4620680, true },
+	{ 185, 4620671 }, { 356, 4620674 }, { 794, 441139 },
+} or {
+	{ 171, 136240, true }, { 164, 136241, true }, { 333, 136244, true }, { 202, 136243, true },
+	{ 165, 133611, true }, { 197, 136249, true },
+	{ 182, 136246, true }, { 186, 136248, true }, { 393, 134366, true },
+	{ 185, 133971 }, { 356, 136245 }, { 129, 135966 },
+}
+
+-- Nom d'un métier donné par le jeu (langue du client).
+function ns.ProfessionName(skillLine)
+	local ui = C_TradeSkillUI or {}
+	local ok, name = pcall(ui.GetTradeSkillDisplayName, skillLine)
+	if not ok or not name or name == "" then
+		local okInfo, info = pcall(ui.GetProfessionInfoBySkillLineID, skillLine)
+		name = okInfo and info and info.professionName
+	end
+	return name and name ~= "" and name or "?"
+end
+
 -- Meilleur niveau de chaque métier parmi tous les personnages (en-tête de la liste, 2.11.0) :
--- { skillLine, icon, name, level, key, main }, métiers principaux d'abord, puis par nom.
+-- { skillLine, icon, name, level, key, main }, métiers principaux d'abord, puis par nom ; level et
+-- key nil : personne n'a ce métier.
 local function BestProfessions()
 	local best = {}
 	for key in pairs(ns.GetKeys()) do
@@ -262,6 +288,13 @@ local function BestProfessions()
 		if lockpicking and (not best[lockpicking.id] or lockpicking.level > best[lockpicking.id].level) then
 			best[lockpicking.id] = { skillLine = lockpicking.id, icon = ns.LOCKPICKING_ICON, name = lockpicking.name,
 				level = lockpicking.level, key = key, main = false, noRecipes = true }
+		end
+	end
+	for _, known in ipairs(ns.ALL_PROFESSIONS) do
+		local id = known[1]
+		if not best[id] then
+			best[id] = { skillLine = id, icon = known[2], name = ns.ProfessionName(id), main = known[3] or false,
+				noRecipes = true }
 		end
 	end
 	local list = {}
@@ -639,6 +672,7 @@ local function SortItems(items)
 	end)
 end
 
+-- Renvoie aussi le nombre de personnages (les lignes comptent les en-têtes de compte).
 local function BuildCharacterItems()
 	local keys = ns.GetKeys()
 	keys[P.GetCharKey()] = true
@@ -685,8 +719,32 @@ local function BuildCharacterItems()
 		end
 		columnWidths[i] = width
 	end
+	local count = #items
+	if WindowSettings().groupByAccount and P.GroupItemsByAccount then
+		items = P.GroupItemsByAccount(items, WindowSettings().collapsedAccounts)
+	end
 	table.insert(items, 1, header)
-	return items
+	return items, count
+end
+
+-- Case « par compte » de la ligne d'en-tête (Polypode 2.43) ; masquée sur les autres lignes.
+function ns.UpdateAccountCheck(row, data, room)
+	if not P.UpdateAccountCheck then
+		return
+	end
+	P.UpdateAccountCheck(row, data.columnHeader and { checked = WindowSettings().groupByAccount, room = room,
+		onToggle = function(checked)
+			WindowSettings().groupByAccount = checked
+			ns.Refresh()
+		end } or nil)
+end
+
+-- Replie ou déplie un compte du tableau.
+function ns.ToggleAccountGroup(data)
+	local settings = WindowSettings()
+	settings.collapsedAccounts = settings.collapsedAccounts or {}
+	settings.collapsedAccounts[data.groupKey] = not data.collapsed or nil
+	ns.Refresh()
 end
 
 -- Or total des personnages connus.
@@ -1456,7 +1514,11 @@ local function ProfessionHeaderButton(panel, index)
 		local profession = self.profession
 		GameTooltip:SetOwner(self, "ANCHOR_TOP")
 		GameTooltip:AddLine(profession.name)
-		GameTooltip:AddLine(L["Meilleur niveau : %s (%s)"]:format(profession.level, CharacterName(profession.key)), 1, 1, 1)
+		if profession.key then
+			GameTooltip:AddLine(L["Meilleur niveau : %s (%s)"]:format(profession.level, CharacterName(profession.key)), 1, 1, 1)
+		else
+			GameTooltip:AddLine(L["Aucun personnage n'a ce métier."], 0.6, 0.6, 0.6)
+		end
 		if not profession.noRecipes then
 			GameTooltip:AddLine(L["Clic : recettes de tous les personnages"], 0.6, 0.6, 0.6)
 		end
@@ -3405,6 +3467,8 @@ local function Build()
 	P.CreateScrollList(listPanel, function(data)
 		if data.columnHeader then
 			return "|cffffd200" .. L["Personnage"] .. "|r" .. SortMark(0)
+		elseif data.accountHeader then
+			return P.AccountHeaderText(data)
 		elseif data.result then
 			return Icon(ItemIcon(data.result.itemID)) .. " " .. data.result.colored
 				.. Gray("  ×" .. data.result.total)
@@ -3420,6 +3484,9 @@ local function Build()
 		onClick = function(data, button)
 			if data.columnHeader then
 				SetSort(0) -- tri par nom (hors colonnes : leurs en-têtes ont leur propre clic)
+				return
+			elseif data.accountHeader then
+				ns.ToggleAccountGroup(data)
 				return
 			elseif data.recipe then
 				ShowSpell(data.recipe.id)
@@ -3447,6 +3514,8 @@ local function Build()
 		tooltip = function(data)
 			if data.columnHeader then
 				return { L["Personnage"], L["Clic : trier par nom (clic suivant : ordre inverse)"] }
+			elseif data.accountHeader then
+				return P.AccountHeaderTooltip(data)
 			elseif data.result then
 				return ResultTooltip(data.result)
 			elseif data.recipe then
@@ -3457,6 +3526,7 @@ local function Build()
 		-- Cellules du tableau (personnages) ou texte de droite (résultats de recherche).
 		decorate = function(row, data)
 			local firstCell = LayoutCells(row, data)
+			ns.UpdateAccountCheck(row, data, ColumnsStart(row) - COLUMN_GAP)
 			if not row.rightText then
 				row.rightText = row:CreateFontString(nil, "OVERLAY", Font("GameFontHighlight"))
 				row.rightText:SetPoint("LEFT", row, "CENTER", 0, 0)
@@ -3526,8 +3596,8 @@ function ns.Refresh()
 			.. (namesPending and Gray("  · " .. L["chargement des noms…"]) or "")
 		emptyText = L["Aucun objet trouvé."]
 	else
-		items = BuildCharacterItems()
-		local count = #items - 1
+		local count
+		items, count = BuildCharacterItems()
 		header = L["%d personnage(s)"]:format(count) .. "  " .. Gray(L["· or total :"]) .. " " .. FormatGold(TotalGold())
 		emptyText = L["Aucune donnée enregistrée."]
 	end
@@ -3541,8 +3611,9 @@ function ns.Refresh()
 		anyBags = anyBags or bagsShown[index]
 	end
 	-- Métiers : à gauche après les cumuls, sauf récolte et secondaires (skillLine), collés au bord
-	-- droit dans cet ordre : crochetage, secourisme, pêche, cuisine, minage, herboristerie (2.18.0).
-	local RIGHT_PROFESSION_RANK = { [633] = 0, [129] = 1, [356] = 2, [185] = 3, [186] = 4, [182] = 5 }
+	-- droit dans cet ordre : crochetage, secourisme, pêche, cuisine, dépeçage, minage, herboristerie
+	-- (2.18.0 ; dépeçage 2.22.0).
+	local RIGHT_PROFESSION_RANK = { [633] = 0, [129] = 1, [356] = 2, [185] = 3, [393] = 4, [186] = 5, [182] = 6 }
 	local professions, leftProfessions, rightProfessions = characters and BestProfessions() or {}, {}, {}
 	for _, profession in ipairs(professions) do
 		local list = RIGHT_PROFESSION_RANK[profession.skillLine] and rightProfessions or leftProfessions
@@ -3573,27 +3644,47 @@ function ns.Refresh()
 			dot:SetPoint("LEFT", listPanel.header, "LEFT", offset + 4, 0)
 			offset = offset + 4 + math.ceil(dot:GetStringWidth()) + 8
 		end
-		local function PlaceProfession(index, profession)
-			local button = ProfessionHeaderButton(listPanel, index)
-			button.profession = profession
-			button.icon:SetTexture(profession.icon)
-			button.level:SetText(profession.level)
-			button:SetWidth(CELL_ICON_SIZE + 3 + math.ceil(button.level:GetStringWidth()))
-			button:ClearAllPoints()
-			button:Show()
-			return button
+		-- Boutons remplis (métier que personne n'a : icône grisée, sans niveau) ; renvoie leur largeur.
+		local function FillProfessions(showLevels)
+			local total = 0
+			for index = 1, #professions do
+				local profession = leftProfessions[index] or rightProfessions[index - #leftProfessions]
+				local button = ProfessionHeaderButton(listPanel, index)
+				button.profession = profession
+				button.icon:SetTexture(profession.icon)
+				button.icon:SetDesaturated(not profession.key)
+				button.icon:SetAlpha(profession.key and 1 or 0.5)
+				button.level:SetText(showLevels and profession.level or "")
+				local levelWidth = math.ceil(button.level:GetStringWidth())
+				button.fullWidth = CELL_ICON_SIZE + (levelWidth > 0 and 3 + levelWidth or 0)
+				button:SetWidth(button.fullWidth)
+				button:ClearAllPoints()
+				button:Show()
+				total = total + button.fullWidth
+			end
+			return total
 		end
-		for index, profession in ipairs(leftProfessions) do
-			local button = PlaceProfession(index, profession)
+		-- Fenêtre étroite : écarts réduits, puis icônes seules (niveaux au survol).
+		local room = listPanel:GetWidth() - 20 - offset
+		local gap = 10
+		local total = FillProfessions(true)
+		if total + gap * #professions > room then
+			gap = math.max(4, math.floor((room - total) / math.max(1, #professions)))
+			if total + gap * #professions > room then
+				FillProfessions(false)
+			end
+		end
+		for index = 1, #leftProfessions do
+			local button = listPanel.professionButtons[index]
 			button:SetPoint("LEFT", listPanel.header, "LEFT", offset, 0)
-			offset = offset + button:GetWidth() + 10
+			offset = offset + button.fullWidth + gap
 		end
 		-- Récolte et secondaires : placés depuis le bord droit, le dernier contre le bord.
 		local rightOffset = 0
-		for position = #rightProfessions, 1, -1 do
-			local button = PlaceProfession(#leftProfessions + position, rightProfessions[position])
+		for index = #professions, #leftProfessions + 1, -1 do
+			local button = listPanel.professionButtons[index]
 			button:SetPoint("RIGHT", listPanel.header, "RIGHT", -rightOffset, 0)
-			rightOffset = rightOffset + button:GetWidth() + 10
+			rightOffset = rightOffset + button.fullWidth + gap
 		end
 		for index = #professions + 1, #listPanel.professionButtons do
 			listPanel.professionButtons[index]:Hide()

@@ -104,6 +104,7 @@ P.AddTranslations(ns.L, "deDE", {
 	["Pas encore relevées : ouvrez une fois la fenêtre de ce métier avec chaque personnage."] = "Noch nicht erfasst: öffnen Sie das Fenster dieses Berufs einmal mit jedem Charakter.",
 	["Recettes : %s"] = "Rezepte: %s",
 	["Meilleur niveau : %s (%s)"] = "Höchste Stufe: %s (%s)",
+	["Aucun personnage n'a ce métier."] = "Kein Charakter hat diesen Beruf.",
 	["Clic : recettes de tous les personnages"] = "Klick: Rezepte aller Charaktere",
 	["Tous les sacs et toutes les banques"] = "Alle Taschen und alle Banken",
 	["Sans doublon : une banque de bataillon par compte, une banque de guilde par guilde."] = "Ohne Doppelte: eine Kriegsmeutenbank pro Account, eine Gildenbank pro Gilde.",

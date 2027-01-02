@@ -40,8 +40,13 @@ redimensionnable (poignée du coin bas-droit ; **double-clic** sur sa barre de t
   **Contenu des cumuls** ; enfin, une icône par **métier** avec le meilleur niveau atteint parmi tous les
   personnages (au survol : nom du métier, niveau et personnage ; **clic** : recettes de ce métier connues
   par tous les personnages, par extension, avec qui les connaît) ; les métiers de récolte et
-  secondaires (secourisme, pêche, cuisine, minage, herboristerie) sont collés au bord droit, les
-  autres restent à gauche ;
+  secondaires (secourisme, pêche, cuisine, dépeçage, minage, herboristerie) sont collés au bord droit, les
+  autres restent à gauche ; un métier qu'aucun personnage n'a garde son icône, grisée et sans niveau ;
+  fenêtre trop étroite : icônes seules, niveaux au survol ;
+- la case **(par compte)**, à droite du titre **Personnage** du tableau, range les personnages sous un
+  en-tête par **compte WoW** (ceux que vous avez nommés dans Polypode : Alt + clic sur un personnage) ;
+  un clic sur un en-tête replie ou déplie le compte ; le tri vaut dans chaque compte (demande Polypode
+  2.43) ;
 - un **tableau sans trait** (colonnes alignées, en-têtes expliqués au survol) liste tous les
   personnages connus, le personnage joué en tête : **Niveau**, **iLvl** (niveau d'objet équipé),
   **Métiers** (icône et niveau des deux métiers principaux ; **clic** : objets et recettes de ce métier), **Sacs et banques** (de 0 à 4
@@ -264,6 +269,7 @@ other language).*
 
 ## Version
 
+`2.22.0` : en-tête de la liste : **tous les métiers du jeu** ont leur icône, grisée et sans niveau si aucun personnage ne l'a (travail du cuir...) ; **dépeçage** à droite avec les autres métiers de récolte ; fenêtre étroite : niveaux masqués plutôt que superposés ; case **par compte** à droite de « Personnage » : tableau regroupé par compte WoW nommé dans Polypode, comptes repliables d'un clic (demande Polypode 2.43).
 `2.21.1` : infobulles : plus de mots seuls sur leur ligne, les textes longs étaient coupés deux fois. Déclaré pour Retail 12.1.7.
 `2.21.0` : **nombre possédé dans l'infobulle de tout objet** : ligne « Polypode, tous comptes », puis qui le possède, où, et la date du relevé, y compris les personnages de vos autres comptes (que la ligne « Inventaire » de Baganator / Syndicator ne connaît pas). Option pour la retirer.
 `2.20.0` : WoW Forever : **crochetage** des voleurs avec les métiers (fiche, survol, meilleur niveau dans l'en-tête) et nouvelle rubrique **Compétences** : Défense et armes, en vert au maximum du niveau actuel. Chaque personnage doit se connecter une fois avec cette version.
