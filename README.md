@@ -269,6 +269,7 @@ other language).*
 
 ## Version
 
+`2.22.1` : tableau regroupé par compte : noms des personnages décalés sous leur compte (demande Polypode 2.43.1).
 `2.22.0` : en-tête de la liste : **tous les métiers du jeu** ont leur icône, grisée et sans niveau si aucun personnage ne l'a (travail du cuir...) ; **dépeçage** à droite avec les autres métiers de récolte ; fenêtre étroite : niveaux masqués plutôt que superposés ; case **par compte** à droite de « Personnage » : tableau regroupé par compte WoW nommé dans Polypode, comptes repliables d'un clic (demande Polypode 2.43).
 `2.21.1` : infobulles : plus de mots seuls sur leur ligne, les textes longs étaient coupés deux fois. Déclaré pour Retail 12.1.7.
 `2.21.0` : **nombre possédé dans l'infobulle de tout objet** : ligne « Polypode, tous comptes », puis qui le possède, où, et la date du relevé, y compris les personnages de vos autres comptes (que la ligne « Inventaire » de Baganator / Syndicator ne connaît pas). Option pour la retirer.

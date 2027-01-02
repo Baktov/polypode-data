@@ -3479,7 +3479,7 @@ local function Build()
 		-- Nom, puis sa guilde entre parenthèses (relevée avec l'identité).
 		local identity = Sections(data.key).I
 		local guild = identity and identity.gu
-		return CharacterName(data.key) .. (guild and guild ~= "" and Gray(" (" .. guild .. ")") or "")
+		return (data.accountIndent or "") .. CharacterName(data.key) .. (guild and guild ~= "" and Gray(" (" .. guild .. ")") or "")
 	end, nil, {
 		onClick = function(data, button)
 			if data.columnHeader then
